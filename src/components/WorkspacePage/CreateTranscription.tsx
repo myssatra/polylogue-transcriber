@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import TranscriptionService from "../../utils/services/TranscriptionService";
 import { AudioRecorder, useAudioRecorder } from "react-audio-voice-recorder";
 import DirectoryService from "../../utils/services/DirectoryService";
+import { useAppStore } from "../../utils/contexts/AppStoreProvider";
+import { dir } from "console";
 
 type Folder = {
     id: number,
@@ -24,12 +26,12 @@ interface TranscriptionFormValues {
 
 
 export function CreateTranscription(){
+    const { user, treeView, setDirectories } = useAppStore();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [audioURL, setAudiURL] = useState<string | null>(null);
     const [isRecordingStopped, setIsRecordingStopped] = useState<boolean>(false);
     
     const[folders, setFolders] = useState<Folder[]>([]);
-    const[directories, setDirectories] = useState<Directory[]>([]);
 
     const recorderControls = useAudioRecorder()
 
@@ -53,31 +55,19 @@ export function CreateTranscription(){
         setIsRecordingStopped(true);
     }
 
-    const handleAudioSave = () => {
-
-    }
-
-    // useEffect(() => {
-    //     (async() => {
-    //         const folders = await TranscriptionService.getUserDirectories(); 
-    //         setFolders(folders);
-    //         //console.log(options);
-    //     })()
-    // }, [])
-
-    const options = folders.map(folder => ({
-        value: folder.id,
-        label: folder.title
-    }))
-    
     useEffect(() => {
-        (async() => {
-            const directories = await DirectoryService.getUserDirectories(); 
-            setDirectories(directories);
-            console.log('directories',directories);
-        })()
-    }, [])
+        const fetchDirectories = async() => {
+            const treeview = await DirectoryService.getUserTreeview();
+            setDirectories(treeview);
+            console.log('aaaaaaaaa', treeView);
+            console.log('bbbbbbbbb', treeview);
+        }
+    },[])
 
+    const options = treeView?.directories?.map((dir: Directory) => ({
+        value: dir.id,
+        label: dir.name,
+    })) || [];
     
     return(
         <Form className="min-w-full min-h-full">

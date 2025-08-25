@@ -17,30 +17,37 @@ http.interceptors.request.use(config => {
     return config;
 });
 
-// Интерсептор для обработки 401 ошибок и обновления токенов
 http.interceptors.response.use(
     response => response,
-    async error => {
-        if (error.response?.status === 401) {
-            try {
-                const response = await http.post('/auth/tokens/access', {
-                    accessToken: localStorage.getItem('accessToken'),
-                    refreshToken: localStorage.getItem('refreshToken'),
-                });
-                const { accessToken, refreshToken } = response.data;
-                localStorage.setItem('accessToken', accessToken);
-                localStorage.setItem('refreshToken', refreshToken);
-                error.config.headers.Authorization = `Bearer ${accessToken}`;
-                return http.request(error.config); // Повторяем запрос
-            } catch (refreshError) {
-                localStorage.removeItem('accessToken');
-                localStorage.removeItem('refreshToken');
-                window.location.href = '/login'; // Перенаправляем на логин
-                return Promise.reject(refreshError);
-            }
-        }
+    error => {
         return Promise.reject(error);
     }
-);
+)
+
+// Интерсептор для обработки 401 ошибок и обновления токенов
+// http.interceptors.response.use(
+//     response => response,
+//     async error => {
+//         if (error.response?.status === 401) {
+//             try {
+//                 const response = await http.post('/auth/tokens/access', {
+//                     accessToken: localStorage.getItem('accessToken'),
+//                     refreshToken: localStorage.getItem('refreshToken'),
+//                 });
+//                 const { accessToken, refreshToken } = response.data;
+//                 localStorage.setItem('accessToken', accessToken);
+//                 localStorage.setItem('refreshToken', refreshToken);
+//                 error.config.headers.Authorization = `Bearer ${accessToken}`;
+//                 return http.request(error.config); // Повторяем запрос
+//             } catch (refreshError) {
+//                 localStorage.removeItem('accessToken');
+//                 localStorage.removeItem('refreshToken');
+//                 window.location.href = '/login'; // Перенаправляем на логин
+//                 return Promise.reject(refreshError);
+//             }
+//         }
+//         return Promise.reject(error);
+//     }
+// );
 
 export default http;

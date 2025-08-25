@@ -1,10 +1,10 @@
 import http from "../api/http-common";
 import { Directory, Treeview } from "../lib/types";
 
-const getUserDirectories = async (): Promise<Directory[]> => {
-  const resp = await http.get('/directories');
-  return resp.data;
-}
+// const getUserDirectories = async (): Promise<Directory[]> => {
+//   const resp = await http.get('/directories');
+//   return resp.data;
+// }
 
 
 const getUserTreeview = async (): Promise<Treeview> => {
@@ -36,7 +36,7 @@ const deleteUserDirectory = async (directory_id: number): Promise<Directory> => 
 
 const DirectoryService = {
     getUserTreeview,
-    getUserDirectories,
+    // getUserDirectories,
     getUserDirectory,
     createUserDirectory,
     updateUserDirectory,

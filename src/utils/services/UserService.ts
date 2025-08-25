@@ -1,7 +1,8 @@
 import { jwtDecode } from "jwt-decode";
 import http from "../api/http-common";
 import { User } from "../lib/types";
-import { AxiosResponse } from "axios";
+import { AxiosError, AxiosResponse } from "axios";
+import { useNavigate } from "react-router-dom";
 
 type AuthResponse = {
     // id: number,
@@ -18,7 +19,6 @@ type RefreshAuthResponse = {
     accessToken: string
     refreshToken: string
 }
-
 
 const loginUser = (username: string, password:  string): Promise<AuthResponse> => {
     return http.post<any>(
@@ -55,10 +55,16 @@ const getUser = async (id: number): Promise<User> => {
 }
 
 const getAuthUser = async (): Promise<User> => {
-    const authUser = await http.get<User>(
-        '/users/me',
-    )        
-    return authUser.data;
+    try{
+        const authUser = await http.get<User>(
+        '/users/me',)        
+        return authUser.data;
+    } catch(error: unknown) {
+        if(error instanceof AxiosError && error.response?.status === 401){
+            throw new Error('Unauthorized');
+        }
+        throw new Error("Failed to fetch auth user");
+    }
 }
 
 const getAccessToken = () => {
@@ -75,23 +81,39 @@ const setAccessToken = (token: string | null) => {
 
 const setRefreshToken = (token: string | null) => {
     localStorage.setItem('refreshToken', token ? token : '');
-}  
+} 
 
-const refreshAuthToken = async (): Promise<RefreshAuthResponse> => {
-    const currentToken = {
-        accessToke: getAccessToken(),
-        refreshToken: getRefreshToken()
-    };
-    const response = await http.post<RefreshAuthResponse>(
-        'auth/tokens/access',
-        currentToken
-    );
+const checkToken = async (): Promise<void> => {
+  try {
+    await http.post("/auth/check", {
+      accessToken: localStorage.getItem("accessToken"),
+    });
+  } catch (error: unknown) {
+    if (error instanceof AxiosError && error.response?.status === 401) {
+      await refreshToken();
+    }
+    throw new Error("Token check failed");
+  }
+};
 
-    setAccessToken(response.data.accessToken);
-    setRefreshToken(response.data.refreshToken);
-
-    return response.data;
-}
+const refreshToken = async(): Promise<string> => {
+    try {
+      const response = await http.post("/tokens/access", {
+        accessToken: localStorage.getItem("accessToken"),
+        refreshToken: localStorage.getItem("refreshToken"),
+      });
+      const { accessToken, refreshToken } = response.data;
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
+      localStorage.setItem("tokenExpiresAt", (Date.now() + 3600 * 1000).toString()); // Предполагаем 1 час
+      return accessToken;
+    } catch (error: unknown) {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("tokenExpiresAt");
+      throw new Error("Failed to refresh token");
+    }
+  }
 
 const isTokenValid = () : boolean => {
     let isValid: boolean = false;
@@ -109,10 +131,11 @@ const isTokenValid = () : boolean => {
 
 const UserService = {
     loginUser,
+    refreshToken,
+    checkToken,
     getUser,
     getAccessToken,
     getAuthUser,
-    refreshAuthToken,
     logoutUser,
     isTokenValid
 }

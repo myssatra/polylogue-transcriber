@@ -61,13 +61,6 @@ export const  RightSidebar = observer(() =>   {
             <Card title='Описание' className="min-h-fit w-full px-2 overflow-hidden" size="small">
               <Typography.Paragraph className="overflow-hidden m-0 opacity-70"
                   key="ph1"
-                  // ellipsis={{
-                  //   rows: 4,
-                  //   expandable: 'collapsible',
-                  //   expanded,
-                  //   onExpand: (_, info) => setExpanded(info.expanded),
-                  //   symbol: (expanded) => (expanded ? "Свернуть" : "Развернуть")
-                  // }}
                   copyable={ selectedTranscription?.description ? { icon: <CopyOutlined style={{ color: '#8bc43b' }} /> } : false} 
                   editable={{ onChange: handleDescriptionEdit, triggerType: ["text"]}}
               >
@@ -92,7 +85,7 @@ export const  RightSidebar = observer(() =>   {
 
         <Affix offsetBottom={10} className="w-full">
           <Card className="w-full flex-col justify-center items-center">
-            <Tabs tabBarStyle={{display: 'flex', justifyContent: 'center'}} className="w-full">
+            <Tabs tabBarStyle={{ width: 'full'}} className="w-full">
               <TabPane tab="txt" key="1">
                 <Button type="primary" className="w-full">
                   Скачать

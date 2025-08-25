@@ -25,7 +25,7 @@ const App = observer(() => {
 
             if(!UserService.isTokenValid()) {
                 try{
-                    await UserService.refreshAuthToken();
+                    await UserService.refreshToken();
                     await appStore.setAuthUser();
                 } catch(error) {
                     navigate('/login');
