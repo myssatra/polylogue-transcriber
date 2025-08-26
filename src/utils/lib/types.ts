@@ -75,6 +75,12 @@ export type Treeview = {
     directories: Directory[]
 }
 
+export type Audiofile = {
+    id: number,
+    name: string,
+    extension: string
+}
+
 // get api/Directorys
 // DirectoryList
 // id

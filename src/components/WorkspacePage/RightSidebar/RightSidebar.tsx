@@ -26,19 +26,8 @@ export const  RightSidebar = observer(() =>   {
   //const [handleDescriptionEdit, setHandleDescriptionEdit] = useState("Добавить описание...");
   const appStore = useAppStore();
   const [newDescription, setNewDescription] = useState<string | null>('');
-  
-  // const [speakers, setSpeakers] = useState<Speaker[]>([]);
-
-  // const [rows, setRows] = useState(2);
-  // const [expanded, setExpanded] = useState(false);
-
   const selectedTranscription: Transcription | null = appStore.selectedTranscription;
 
-  // useEffect(() => {
-  //   (async () => {
-      
-  //   })()
-  // },[selectedTranscription]);
 
   const handleDescriptionEdit = async(value: string | null) => {
     if(!selectedTranscription){

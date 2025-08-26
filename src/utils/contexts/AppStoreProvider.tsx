@@ -30,7 +30,12 @@ export const createAppStore = (props: any) => {
 
     treeView: props.treeView || null as Treeview | null,
     setTreeData: async function () {
-      this.treeView = await DirectoryService.getUserTreeview();
+      try{
+        this.treeView = await DirectoryService.getUserTreeview();
+      } catch (error) {
+        console.error("setTreeData: Failed to fetch treeView:", error);
+        throw error;
+      }
     },
     
     // Счётчик для обновления дерева

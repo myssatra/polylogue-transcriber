@@ -175,11 +175,7 @@ export const LeftSidebar = observer( ({ authUser }: LeftSidebarProps) => {
           title="Создание расшифровки"
           open={isShowingAddTrans}
           onCancel={toggleAddTrans}
-          footer={[
-            <Button className="w-full" type="primary">
-              Расшифровать
-            </Button>
-          ]}
+          footer={false}
         >
           <CreateTranscription />
         </Modal>

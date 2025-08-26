@@ -6,7 +6,6 @@ import { error } from 'console';
 const http = axios.create({
   baseURL: "http://localhost:8000/api/v0",
   headers: {
-    "Content-Type": "application/json",
   },
 });
 

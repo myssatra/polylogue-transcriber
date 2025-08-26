@@ -1,19 +1,8 @@
-import { TreeDataNode } from "antd";
 import testApi from "../api/axiosMock";
-import { AIchat, Directory, Speaker, Transcription, Treeview } from "../lib/types";
+import { AIchat, Audiofile, Directory, Speaker, Transcription, Treeview } from "../lib/types"
 import { Axios, AxiosAdapter, AxiosResponse } from "axios";
 import http from "../api/http-common";
-import { Folder } from "../../components/WorkspacePage/LeftSidebar/LeftSidebar";
 
-// const getTranscriptions = async (): Promise<Transcription[]> => {
-//   const resp = await testApi.get("/transcriptions");
-//   return resp.data;
-// };
-
-const getTranscriptions = async (): Promise<Transcription[]> => {
-  const resp = await http.get("/transcripts");
-  return resp.data;
-};
 
 const getTranscriptionById = async (transcript_id: number): Promise<Transcription> => {
   const resp = await http.get(`/transcripts/views/${transcript_id}`);
@@ -27,11 +16,9 @@ const deleteTranscription = async(transcript_id: number): Promise<Transcription>
 
 const updateTranscription = async(transcript_id: number, updates: Partial<{name: string, description: string | null, directory_id: number}>): Promise<Transcription> => {
 try {
-    console.log('Sending updates:', updates); // Логируем тело запроса
     const resp = await http.patch<any>(`/transcripts/${transcript_id}`, updates);
     return resp.data;
   } catch (error: any) {
-    console.error('Server error details:', error.response?.data); // Логируем ответ сервера
     throw error;
   }
 }
@@ -42,48 +29,36 @@ const getSpeakers = async (): Promise<Speaker[]> => {
   return resp.data;
 };
 
-const getUserTranscriptions = async (): Promise<Transcription[]> => {
-  const resp: AxiosResponse<Transcription[]> = await http.get('/transcripts');
-  return resp.data
-} 
-
-// const getTranscriptionByKey = async (key: React.Key[]): Promise<Transcription> => {
-//   // const resp = await testApi.get("/transcriptions");
-//   const transcriptionList = await getTranscriptions();
-
-//   const transcription = transcriptionList.find(t => t.key === key.toString());
-
-//   if(!transcription)
-//   {
-//     alert("нет такой транскрипции")
-//   }
-
-//   return transcription!;
-// };
-
-// const getTranscriptionById = async (transcriptId: number): Promise<Transcription> => {
-//   const resp: AxiosResponse<Transcription> = await http.get(`transcripts/views/${transcriptId}`);
-//   return resp.data;
-// }
-
 const getAIchat = async (): Promise<AIchat> => {
   const resp = await testApi.get("/ai_chat");
   return resp.data;
 }
 
+const createTranscription = async(name: string, description: string, dir_id: number, lang_id: number, audio_id: number): Promise<Transcription> => {
+  const resp = await http.post('/transcripts/', {
+    'name': name,
+    'description': description,
+    'directory_id': dir_id,
+    'language_speech_id': lang_id,
+    'audio_file_id':audio_id
+  });
+  return resp.data;
+}
+
+const uploadAudio = async(formData: FormData): Promise<Audiofile> => {
+  const resp = await http.post('/files/upload', formData);
+  return resp.data;
+}
+
 const TranscriptionService = {
   //getTranscriptionById,
-  getTranscriptions,
   getTranscriptionById,
   deleteTranscription,
   updateTranscription,
-  // getTranscriptionByKey,
-  // getTranscriptionById,
-  // getFolders,
-  //getFoldersTree,
+  createTranscription,
   getSpeakers,
-  getUserTranscriptions,
-  getAIchat
+  getAIchat,
+  uploadAudio
 };
 
 export default TranscriptionService;

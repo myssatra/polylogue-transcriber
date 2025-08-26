@@ -6,11 +6,7 @@ import { TranscriptionList } from './Transcriptions/TranscriptionList'
 import { Transcription } from '../../../utils/lib/types'
 import { Chat } from './Chat/Chat'
 
-type TranscriptionsListProps = {
-    transcriptions?: Transcription[] | null
-}
-
-export const TranscriptionsList = observer(({ transcriptions }: TranscriptionsListProps ) => {
+export const TranscriptionsList = observer(( ) => {
     return(
             <Flex className='w-full h-full'>
                 <Layout className={`${tl.container}`}>
