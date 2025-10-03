@@ -2,11 +2,11 @@ import { Transcription } from "../lib/types"
 
 export const emilysTranscription: Transcription = {
     id: 1,
+    progress: 100,
     //key: '0-0',
     name: "Sample Transcription",
     description: "This is a sample transcription with multiple lines and speakers.",
-    isSegmented: true,
-    speakersQuantity: 3,
+    num_speakers: 3,
     speakers: [
         { id: 1, name: "Speaker 1" },
         { id: 2, name: "Speaker 2" },
@@ -24,6 +24,8 @@ export const emilysTranscription: Transcription = {
         { id: 9, speaker_id: 3, transcript_id: 1, source_content: "In this line, the third speaker summarizes the key points discussed so far, highlighting the main takeaways." },
         { id: 10, speaker_id: 1, transcript_id: 1, source_content: "The final line wraps up the transcription, with the first speaker concluding the discussion and thanking the participants for their contributions." }
     ],
-    language: "en",
-    owner_id: 1
+    language_speech_id: 1,
+    owner_id: 1,
+    audio_file_id: 1,
+    status: true
 }

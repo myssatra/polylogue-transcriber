@@ -6,33 +6,33 @@ import Dragger from "antd/es/upload/Dragger";
 import { Directory, Transcription } from "../../utils/lib/types";
 import { useEffect, useRef, useState } from "react";
 import { AudioRecorder, useAudioRecorder } from "react-audio-voice-recorder";
-import DirectoryService from "../../utils/services/DirectoryService";
 import { useAppStore } from "../../utils/contexts/AppStoreProvider";
-import { dir } from "console";
 import { observer } from "mobx-react-lite";
 import TranscriptionService from "../../utils/services/TranscriptionService";
+import { useForm } from "antd/es/form/Form";
 
-type Folder = {
-    id: number,
-    title: string
-}
+
 
 interface TranscriptionFormValues {
-  title: string;
-  directoryId: number;
+  title: string,
+  directoryId: number,
   description: string,
-  langId: number;
+  langId: number,
+  num_speakers: number,
+  diarization: boolean
 }
 
 
 export const CreateTranscription = observer(() => {
-    const { treeView, setTreeData } = useAppStore();
+    const { treeView, setTreeView, startTranscription, notifyDirectoryUpdate } = useAppStore();
     const [audioId, setAudioId] = useState<number | null>(null);
+    const [transcriptCreationForm] = useForm();
+    // const [options, setOptions] = useState<{ value: number; label: string; }[]>([]);
+
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [audioURL, setAudioURL] = useState<string | null>(null);
     const [isRecordingStopped, setIsRecordingStopped] = useState<boolean>(false);
-    
-    const[folders, setFolders] = useState<Folder[]>([]);
+
 
     const recorderControls = useAudioRecorder()
 
@@ -58,35 +58,57 @@ export const CreateTranscription = observer(() => {
 
     useEffect(() => {
         const fetchTreeView = async () => {
-        try {
-            await setTreeData(); 
-        } catch (error) {
-            console.error("Failed to fetch treeView:", error);
-        }};
+            try {
+                await setTreeView(); 
+            } catch (error) {
+                console.error("Failed to fetch treeView:", error);
+            }
+        };
 
         if (!treeView?.directories?.length) {
             fetchTreeView();
         } else {
             console.log("treeView already loaded:", treeView);
         }
-    }, [treeView, setTreeData]);
+    }, [setTreeView]);
 
-    const options = treeView?.directories?.map((dir: Directory) => ({
-        value: dir.id,
-        label: dir.name,
-    })) || [];
+
+    // useEffect(() => {
+      const options: { value: number; label: string }[] =
+            treeView?.directories?.map((dir: Directory) => ({
+            value: dir.id,
+            label: dir.name,
+        })) || []; 
+    //     setOptions(options); 
+    // }, [treeView])
     
+    console.log("Current options:", options);
 
     const handleCreate = async(values: TranscriptionFormValues) => {
-        const { title, directoryId, description, langId } = values;
-        console.log(title);
+        console.log('enter handleCreate');
+        const { title, directoryId, description, langId, num_speakers } = values;
+        console.log(values);
 
-        await TranscriptionService.createTranscription(title, description, directoryId, langId, 2);
+        if(!audioId){
+            console.log('аудиофайл не выбран');
+        } else {
+            console.log('creation params', {title, directoryId, description, langId});
+            const transcript: Transcription = await TranscriptionService.createTranscription(title, description, directoryId, langId, audioId);
+            console.log('транскрипция создана');
+            transcriptCreationForm.resetFields();
+            await setTreeView();
+            if(transcript){
+                console.log("обработка транскрипции в компоненте");
+                await startTranscription(transcript.id, langId, num_speakers);
+            } else {
+                console.log('pizda');
+            }
+        }
     }
 
 
     return(
-        <Form className="min-w-full min-h-full" onFinish={handleCreate}>
+        <Form form={transcriptCreationForm} className="min-w-full min-h-full" layout="vertical" onFinish={handleCreate} initialValues={{diarization: true}}>
             <FormItem>
                 <Dragger
                     maxCount={1}
@@ -122,22 +144,17 @@ export const CreateTranscription = observer(() => {
                 <AudioRecorder onRecordingComplete={handleRecordingComplete} showVisualizer={true}/>
             </FormItem>
 
-            <Form.Item name='title'>
-                Название
-                <Input placeholder="Название аудиофайла" defaultValue={"Название аудиофайла"} />
+            <Form.Item name='title' label='Название' rules={[{required: true, message: ''}]}>
+                <Input placeholder="Название расшифровки" />
             </Form.Item>
 
-            <Form.Item name='directoryId'>
-                Папка
+            <Form.Item name='directoryId' label='Папка' rules={[{required: true, message: ''}]}>
                 <Select options={options} />
             </Form.Item>
 
-
-            <Form.Item name='description'>
-                 Описание 
-                <TextArea className="max-h-[300px]" placeholder="Описание" maxLength={250} />
+            <Form.Item name='description' label='Описание'> 
+                <TextArea className="max-h-[300px]" placeholder="Описание" maxLength={250} autoSize />
             </Form.Item>
-
 
             <Form.Item>
                 <p className="flex justify-center font-semibold" style={{ fontSize: '18px'}} >
@@ -145,18 +162,17 @@ export const CreateTranscription = observer(() => {
                 </p>
             </Form.Item>
 
-            <Form.Item name='langId'>
-                 Язык оригинала
-                 <Select defaultValue='Русский' options={[{value: '1', label: 'Русский'}, {value: '2', label: 'English'}]}/>
+            <Form.Item name='langId' label='Язык оригинала'>
+                 <Select options={[{value: 1, label: 'Русский'}, {value: 2, label: 'English'}]}  />
             </Form.Item>
 
-            {/* <Form.Item label='Разбиение на спикеров'>
-                <Switch defaultChecked />
-            </Form.Item> */}
+            <Form.Item name='diarization' label='Разбиение на спикеров'>
+                <Switch />
+            </Form.Item>
 
-            {/* <Form.Item label='Количество спикеров'>
-                <Radio.Group size='small' optionType="button" options={[1, 2, 3, 4, 5, 6]} />
-            </Form.Item> */}
+            <Form.Item name='num_speakers' label='Количество спикеров' layout="horizontal" >
+                <Radio.Group  size='small' optionType="button" options={[1, 2, 3, 4, 5, 6]} />
+            </Form.Item>
 
             <Form.Item>
                 <Button className="w-full" type="primary" htmlType="submit">

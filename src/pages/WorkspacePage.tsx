@@ -7,13 +7,9 @@ import { useAppStore } from "../utils/contexts/AppStoreProvider";
 
 export const Workspace = observer(() => {
 
-  const { user } = useAppStore();
-
   return (
       <Layout style={{display: 'flex', flexDirection: 'row', height: '100%', width: '100%', justifyContent: 'space-between', flexGrow: '1'}}>
-        <LeftSidebar
-          authUser={user}
-        />
+        <LeftSidebar/>
         <Layout className="w-full">
           <TranscriptionsList/>
         </Layout>

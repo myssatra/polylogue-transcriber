@@ -14,6 +14,7 @@ import {
   Typography,
   Layout,
   Input,
+  Form,
 } from "antd";
 import { useModal } from "../../../utils/hooks/useModal";
 import { CreateTranscription } from "../CreateTranscription";
@@ -29,31 +30,26 @@ import { darkSideTheme, lightSideTheme } from "../../../utils/theme";
 import { useAppStore } from "../../../utils/contexts/AppStoreProvider";
 import { observer } from 'mobx-react-lite';
 import DirectoryService from "../../../utils/services/DirectoryService";
+import useForm from "antd/es/form/hooks/useForm";
+import FormItem from "antd/es/form/FormItem";
 
 type Transcription = {
   id: number;
   title: string;
 };
 
-export type Folder = {
-  id: number;
+export type Directory = {
   title: string;
-  transcriptionsIds?: number[];
 };
 
-type LeftSidebarProps = {
-  authUser?: User | null;
-  transriptions?: Transcription[];
-  folders?: Folder[];
-};
 
-export const LeftSidebar = observer( ({ authUser }: LeftSidebarProps) => {
+export const LeftSidebar = observer( () => {
   const [isShowingAddTrans, toggleAddTrans] = useModal();
   const [isShowingAddFolder, toggleAddFolder] = useModal();
+  const [directoryCreationForm] = useForm();
   const [isOpenContextMenu, setIsOpenContextMenu] = useState(false);
 
-  const [directoryName, setDirectoryName] = useState<string>('');
-  const { user, notifyDirectoryUpdate } = useAppStore();
+  const { user, fetchTreeView } = useAppStore();
 
   const navigate = useNavigate(); 
   const appStore = useAppStore();
@@ -71,12 +67,12 @@ export const LeftSidebar = observer( ({ authUser }: LeftSidebarProps) => {
     };
   }, []);
 
-  const handleCreate = async() => {
-    console.log('appStoreUser', user.id)
-    await DirectoryService.createUserDirectory(user.id, directoryName);
-    notifyDirectoryUpdate();
+  const handleCreateDirectory = async(values: Directory) => {
+    console.log('appStoreUser', user!.id)
+    await DirectoryService.createUserDirectory(user!.id, values.title);
+    directoryCreationForm.resetFields();
+    await fetchTreeView();
     toggleAddFolder();
-    setDirectoryName('');
 }
 
   return (
@@ -132,7 +128,7 @@ export const LeftSidebar = observer( ({ authUser }: LeftSidebarProps) => {
               <Layout style={{display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}} className={lsb.contextItem}>
                 <Typography.Text>Темная тема: </Typography.Text>
                 <Switch
-                  value={appStore.theme}
+                  value={appStore.THEME}
                   size="small"
                   onChange={() => {
                     appStore.toggleTheme();}}
@@ -159,12 +155,12 @@ export const LeftSidebar = observer( ({ authUser }: LeftSidebarProps) => {
               size="small"
             >
               <Flex className="flex items-center space-x-4">
-                <Avatar icon={<UserOutlined />} size="default" className="" />
+                <Avatar icon={<UserOutlined />} size="default" />
                 <Flex vertical className="overflow-hidden overflow-ellipsis max-w-[170px]">
                   <Typography.Text data-tooltip-target="" className="font-bold text-sm">
-                    {authUser?.username}
+                    {user?.username}
                   </Typography.Text>
-                  <Typography.Text className="text-xs">{authUser?.email}</Typography.Text>
+                  <Typography.Text className="text-xs">{user?.email}</Typography.Text>
                 </Flex>
               </Flex>
             </Card>
@@ -186,10 +182,17 @@ export const LeftSidebar = observer( ({ authUser }: LeftSidebarProps) => {
           onCancel={toggleAddFolder}
           footer={false}
         >
-          <Input placeholder="Название папки" className="my-2" value={directoryName} onChange={e => {setDirectoryName(e.target.value)}}/>
-          <Button className="w-full" type="primary" htmlType="submit" onClick={() => handleCreate()}>
-            Создать
-          </Button>
+
+          <Form form={directoryCreationForm} onFinish={handleCreateDirectory}>
+            <FormItem name='title'>
+              <Input placeholder="Название папки" className="my-2" />
+            </FormItem>
+            <FormItem>
+              <Button className="w-full" type="primary" htmlType="submit">
+                Создать
+              </Button>
+            </FormItem>
+          </Form>
         </Modal>
 
       </Layout>

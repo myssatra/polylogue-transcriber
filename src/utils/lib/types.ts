@@ -1,16 +1,16 @@
-import transcriptions from "../JSON/transcriptions"
-
 export type Transcription = {
     id: number,
     //key: string,
     name: string,
-    description: string,
-    isSegmented: boolean,
-    speakersQuantity: number,
+    description: string | null,
+    num_speakers: number | null,
     speakers: Speaker[],
     comments: Comment[],
-    language: string,
-    owner_id: number
+    language_speech_id: number | null,
+    owner_id: number,
+    audio_file_id: number,
+    status: boolean,
+    progress: number
 }
 
 export type Comment = {
@@ -21,20 +21,9 @@ export type Comment = {
     //timestamp: AudioTimestamp
 }
 
-// export type Line = {
-//     id: number,
-//     speakerId: number, //(идентификаторы или объекты целиком?)
-//     transcriptionId: number,
-//     content: string,
-//     //timestamp: AudioTimestamp
-// }
-
 export type Speaker = {
     id: number,
     name: string,
-    // owner_id: number,
-    // is_deleted: boolean,
-    // lines?: Line[]
 }
 
 export type User = {
@@ -81,17 +70,5 @@ export type Audiofile = {
     extension: string
 }
 
-// get api/Directorys
-// DirectoryList
-// id
-// name
-// transcriptionList: TranscriptionPreview
 
-
-// TranscriptionPreview
-// id
-// name
-
-
-// TranscriptionDetail
 

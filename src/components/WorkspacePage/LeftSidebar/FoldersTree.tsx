@@ -16,21 +16,19 @@ interface CustomTreeNode extends TreeDataNode {
 
 export const FoldersTree = observer(() => {
     const [treeData, setTreeData] = useState<CustomTreeNode[]>([]);
-    const { setSelectedTranscription, directoryUpdated } = useAppStore();
+    const { setSelectedTranscription, notifyDirectoryUpdate } = useAppStore();
     const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     const [newName, setNewName] = useState<string>('');
     const [editingNode, setEditingNode] = useState<CustomTreeNode | null>();
 
-
   const titleRender = (treeNode: CustomTreeNode): ReactNode => {
     const nodeName = treeNode.name as ReactNode;
     const isConfirming = confirmDelete === treeNode.key;
     const isLeaf = !treeNode.children 
-
     return (
       <div className="flex justify-between group w-full">
-        <div className="space-x-1 max-w-[140px] overflow-hidden text-ellipsis whitespace-nowrap">
+        <div className="space-x-1 max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap">
           <span>{isLeaf ? <FileOutlined /> : <FolderOutlined />}</span>
           <span title={treeNode.name}>{nodeName}</span>
         </div>
@@ -68,6 +66,7 @@ export const FoldersTree = observer(() => {
     else{
       await DirectoryService.deleteUserDirectory(treeNode.id);
     }
+
     fetchData();
     setConfirmDelete(null);
   }  
@@ -93,7 +92,7 @@ export const FoldersTree = observer(() => {
 
   useEffect(() => {
     fetchData();
-  }, [directoryUpdated])
+  }, [notifyDirectoryUpdate])
 
   const onSelect: TreeProps['onSelect'] = (selectedKeys: React.Key[], info: any) => {
     (async() => {
@@ -102,7 +101,7 @@ export const FoldersTree = observer(() => {
       if(!selectedNode.children){
         try{
           const [,selectedTranscriptionId] = selectedNode.key.split('-');
-          const transcription: Transcription = await TranscriptionService.getTranscriptionById(selectedTranscriptionId);
+          const transcription: Transcription = await TranscriptionService.getTranscriptById(selectedTranscriptionId);
           setSelectedTranscription(transcription);
         }
         catch(error) {

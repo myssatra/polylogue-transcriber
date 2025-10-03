@@ -7,38 +7,30 @@ import {
   Tabs,
   Typography,
   Layout,
-  Affix
+  Affix,
+  Form
 } from "antd";
 import TabPane from "antd/es/tabs/TabPane";
-import { useEffect, useState } from "react";
 import { darkSideTheme, lightSideTheme } from "../../../utils/theme";
 import { Speaker, Transcription } from "../../../utils/lib/types";
 import { observer } from "mobx-react-lite";
 import { useAppStore } from "../../../utils/contexts/AppStoreProvider";
 import { CopyOutlined, EditFilled } from "@ant-design/icons";
 import TranscriptionService from "../../../utils/services/TranscriptionService";
-
-type RightSidebarProps = {
-  descriptions?: string[];
-};
+import FormItem from "antd/es/form/FormItem";
 
 export const  RightSidebar = observer(() =>   {
   //const [handleDescriptionEdit, setHandleDescriptionEdit] = useState("Добавить описание...");
   const appStore = useAppStore();
-  const [newDescription, setNewDescription] = useState<string | null>('');
   const selectedTranscription: Transcription | null = appStore.selectedTranscription;
-
 
   const handleDescriptionEdit = async(value: string | null) => {
     if(!selectedTranscription){
       return
     }
     else{
-      await TranscriptionService.updateTranscription(selectedTranscription!.id, {description: value});
-      appStore.setSelectedTranscription(selectedTranscription.id, {
-        ...selectedTranscription,
-        description: value
-      })
+      const updatedTranscription = await TranscriptionService.updateTranscription(selectedTranscription!.id, {description: value});
+      appStore.updateSelectedTranscription(updatedTranscription.id, {description: value})
     }
   }
 
@@ -61,13 +53,18 @@ export const  RightSidebar = observer(() =>   {
           <Flex vertical className="py-2" wrap gap='small'>
             {/* <Typography.Text strong className="pb-2">Спикеры</Typography.Text> */}
             <Card className="w-full" size='small' title="Спикеры">
-              <Flex vertical gap='small'>
+              {/* <Flex vertical gap='small'> */}
               { selectedTranscription != null && selectedTranscription.speakers != null &&
                 selectedTranscription.speakers.map( (speaker: Speaker) =>
-                    <Input allowClear value={speaker.name} key={speaker.id}
-                    suffix={<EditFilled style={{color: '#8bc43b', fontSize: '12px', opacity: '80%'}} size={5} onClick={() => console.log('checked')} />} />
+                  <Form layout="vertical">
+                    <FormItem rules={[{ required: true, message: '' }]}>
+                      <Input allowClear value={speaker.name} key={speaker.id} 
+                        // suffix={<EditFilled style={{color: '#8bc43b', fontSize: '12px', opacity: '80%'}} size={5} onClick={() => console.log('checked')} />}
+                      />
+                    </FormItem>
+                  </Form>
               )}
-              </Flex>
+              {/* </Flex> */}
             </Card>
           </Flex>
         </Layout>
@@ -98,8 +95,7 @@ export const  RightSidebar = observer(() =>   {
             </Tabs>
           </Card>
         </Affix>
-
-
+        
       </Layout>
     </ConfigProvider>
   );

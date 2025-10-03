@@ -40,13 +40,13 @@ export const CustomPlayer  = observer (({url} : CustomPlayerProps) => {
 
     const handleDuration = (duration: number) => {
         setDuration(duration);
-        console.log(duration);
+        //console.log(duration);
     }
 
     const handleProgress = (state: { playedSeconds: number, loadedSeconds: number }) => {
         if (!seeking) {
           setPlayed(state.playedSeconds);
-          console.log(played);
+          //console.log(played);
         }
         setLoaded(state.loadedSeconds);
       };
@@ -63,7 +63,7 @@ export const CustomPlayer  = observer (({url} : CustomPlayerProps) => {
     };
 
     const handleSeekMouseDown = () => {
-        console.log('mouse down')
+        //console.log('mouse down')
         setSeeking(true);
     };
 
@@ -82,7 +82,6 @@ export const CustomPlayer  = observer (({url} : CustomPlayerProps) => {
         console.log('onEnded')
         setPlaying(false);
         setPlayed(0);
-        url = '';
         console.log('duration',duration); //253.3527
     }
 
